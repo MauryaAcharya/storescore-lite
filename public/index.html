@@ -5,22 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>StoreScore Lite: can an AI agent buy from your store?</title>
 <meta name="description" content="An inspection report of what an AI shopping agent can read on your store: 16 checks, 100 points, fixes ranked by what they're worth.">
-<meta name="theme-color" content="#f3f0e8">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23141412'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='20' fill='%23ff4f00' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#eef1f4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%232340ff'/%3E%3Ctext x='16' y='23' font-family='Arial Narrow,Arial,sans-serif' font-weight='700' font-size='20' fill='%23ffffff' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..800;1,62..125,400..800&family=IBM+Plex+Mono:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --paper: #f3f0e8; --paper-2: #ebe7dc; --ink: #141412; --ink-2: #4a4843; --ink-3: #8a877f;
-    --rule: rgba(20,20,18,.14); --rule-strong: rgba(20,20,18,.85);
-    --signal: #e84a00; --pass: #2f6b3a; --warn: #a86a00;
-    --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
-    --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
-    --sans: "Hanken Grotesk", system-ui, sans-serif;
+    --paper:#eef1f4; --paper-2:#e1e7ed; --ink:#0d1b2a; --ink-2:#3b4a5c; --ink-3:#758396; --rule:rgba(13,27,42,.14); --rule-strong:rgba(13,27,42,.88); --signal:#2340ff; --fail:#d7263d; --pass:#0f7b5f; --warn:#b26b00;
+    --serif: "Archivo", "Arial Narrow", system-ui, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    --sans: "IBM Plex Sans", system-ui, sans-serif;
   }
-  :root[data-theme="dark"] { --paper:#131210; --paper-2:#1c1b18; --ink:#ece8dd; --ink-2:#b8b3a6; --ink-3:#7d796f; --rule:rgba(236,232,221,.14); --rule-strong:rgba(236,232,221,.8); --signal:#ff6a1f; --pass:#7fbf86; --warn:#e0a63a; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper:#131210; --paper-2:#1c1b18; --ink:#ece8dd; --ink-2:#b8b3a6; --ink-3:#7d796f; --rule:rgba(236,232,221,.14); --rule-strong:rgba(236,232,221,.8); --signal:#ff6a1f; --pass:#7fbf86; --warn:#e0a63a; } }
+  :root[data-theme="dark"] { --paper:#0b1220; --paper-2:#121c2e; --ink:#e6ecf3; --ink-2:#a8b5c6; --ink-3:#6e7c8f; --rule:rgba(230,236,243,.13); --rule-strong:rgba(230,236,243,.8); --signal:#7b93ff; --fail:#ff5d6c; --pass:#3ecf9a; --warn:#f0b54a; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper:#0b1220; --paper-2:#121c2e; --ink:#e6ecf3; --ink-2:#a8b5c6; --ink-3:#6e7c8f; --rule:rgba(230,236,243,.13); --rule-strong:rgba(230,236,243,.8); --signal:#7b93ff; --fail:#ff5d6c; --pass:#3ecf9a; --warn:#f0b54a; } }
 
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
@@ -28,7 +26,7 @@
   body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.55 var(--sans); }
   /* faint paper grain, pure CSS */
   body::before { content:""; position:fixed; inset:0; pointer-events:none; opacity:.35; z-index:0;
-    background-image: radial-gradient(rgba(0,0,0,.035) 1px, transparent 1px); background-size: 3px 3px; }
+    background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px); background-size: 24px 24px; opacity: .45; }
   .wrap { position:relative; z-index:1; max-width: 1080px; margin: 0 auto; padding: 0 24px; }
   a { color: inherit; text-underline-offset: 3px; }
   :focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
@@ -120,7 +118,7 @@
   .ruler { display:flex; gap: 2px; margin-top: 10px; height: 14px; }
   .ruler i { flex:1; background: var(--rule); }
   .ruler i.on { background: var(--ink); }
-  .ruler i.on.low { background: var(--signal); }
+  .ruler i.on.low { background: var(--fail); }
 
   /* agent's eyes */
   .eyes { display:grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1.5px solid var(--rule-strong); }
@@ -130,12 +128,12 @@
   .spec dt { color: var(--ink-3); padding: 9px 0; border-bottom: 1px dashed var(--rule); font-size: 11px; letter-spacing:.1em; text-transform: uppercase; }
   .spec dd { margin:0; padding: 8px 0; border-bottom: 1px dashed var(--rule); min-width:0; overflow-wrap:anywhere; }
   .redact { display:inline-block; background: var(--ink); color: transparent; border-radius: 1px; user-select: none; position: relative; height: 1.15em; vertical-align: -3px; }
-  .redact + .why { font: 400 11px var(--mono); color: var(--signal); margin-left: 8px; letter-spacing: .04em; }
+  .redact + .why { font: 400 11px var(--mono); color: var(--fail); margin-left: 8px; letter-spacing: .04em; }
   .eyes .caption { font: 400 italic 21px/1.3 var(--serif); margin: 0 0 14px; }
   .bots { display:grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0; border-top: 1px solid var(--rule); margin-top: 6px; }
   .bot { font: 400 12px var(--mono); padding: 8px 0; border-bottom: 1px solid var(--rule); display:flex; gap: 8px; }
   .bot .m { width: 14px; font-weight: 700; }
-  .ok { color: var(--pass); } .no { color: var(--signal); } .mid { color: var(--warn); }
+  .ok { color: var(--pass); } .no { color: var(--fail); } .mid { color: var(--warn); }
 
   /* fixes */
   .fixes { list-style:none; margin:0; padding:0; counter-reset: f; }
@@ -198,7 +196,7 @@
   .log .cursor::after { content: "▍"; animation: blink 1s steps(2) infinite; color: var(--signal); }
   @keyframes in { to { opacity: 1; } }
   @keyframes blink { 50% { opacity: 0; } }
-  .error { border-top: 2px solid var(--signal); padding: 22px 0; }
+  .error { border-top: 2px solid var(--fail); padding: 22px 0; }
   .error p { font: 400 italic 26px/1.2 var(--serif); margin: 0 0 6px; }
   .error .meta { color: var(--ink-2); }
 
@@ -238,6 +236,10 @@
     .board .barcol { width: 34%; }
     h2 { font-size: 28px; }
   }
+  /* condensed industrial display type for headlines and numerals */
+  h1, h2, .big, .verdict, .finding, .how .n, .group .v, .fixes .pts, .stamp b, .eyes .caption, .error p, .duel .vs, .mast .brand { font-stretch: 70%; font-weight: 650; }
+  .verdict, .finding, .eyes .caption, .error p { font-weight: 500; }
+  .big { letter-spacing: -.03em; }
 </style>
 </head>
 <body>
@@ -283,7 +285,7 @@
     <section id="how">
       <div class="sec-head"><h2><small>Method</small>Three things an agent does before it buys</h2></div>
       <div class="how">
-        <div><div class="n">i.</div><h3>Asks if it's allowed in</h3><p>We read robots.txt for nine AI agents, from GPTBot and ClaudeBot to Perplexity, and check for an llms.txt guide.</p></div>
+        <div><div class="n">i.</div><h3>Asks if it's allowed in</h3><p>We read robots.txt for nine AI agents, from GPTBot to PerplexityBot, and check for an llms.txt guide.</p></div>
         <div><div class="n">ii.</div><h3>Reads the raw page</h3><p>We fetch the HTML without running JavaScript, the way many agents do, and pull out the structured product data.</p></div>
         <div><div class="n">iii.</div><h3>Tries to complete the order</h3><p>Price, currency, stock, shipping and returns. If any of these is missing, the agent moves on to a store it can read.</p></div>
       </div>
@@ -320,13 +322,13 @@ const BOARD = [
   ['Bewakoof', 'bewakoof.com', 31, 'No product data at all'],
 ];
 $('#board').innerHTML = '<tr><th>Store</th><th class="barcol"></th><th style="text-align:right">Score</th><th style="padding-left:20px">Biggest gap</th></tr>' +
-  BOARD.map(([n, d, s, g]) => `<tr><td><button type="button" data-store="${d}">${esc(n)}</button></td><td class="barcol"><span class="tick" style="width:${s}%;${s < 60 ? 'background:var(--signal)' : ''}"></span></td><td class="num">${s}</td><td class="gap">${esc(g)}</td></tr>`).join('');
+  BOARD.map(([n, d, s, g]) => `<tr><td><button type="button" data-store="${d}">${esc(n)}</button></td><td class="barcol"><span class="tick" style="width:${s}%;${s < 60 ? 'background:var(--fail)' : ''}"></span></td><td class="num">${s}</td><td class="gap">${esc(g)}</td></tr>`).join('');
 document.querySelectorAll('[data-store]').forEach(b => b.onclick = () => { setMode('store'); $('#u').value = b.dataset.store; run(); });
 
 const SAMPLES = {
-  page: [['allbirds.com/products/mens-tree-runners', 'Allbirds tree runner'], ['thewholetruthfoods.com', 'The Whole Truth'], ['snitch.co.in/products/mercury-4msfr0923', 'Snitch shirt']],
+  page: [['allbirds.com/products/mens-tree-runner-nz-medium-grey', 'Allbirds tree runner'], ['thewholetruthfoods.com', 'The Whole Truth'], ['snitch.co.in/products/mercury-4msfr0923', 'Snitch shirt']],
   store: [['thesouledstore.com', 'The Souled Store'], ['boat-lifestyle.com', 'boAt'], ['mamaearth.in', 'Mamaearth']],
-  compare: [['snitch.co.in/products/mercury-4msfr0923|allbirds.com/products/mens-tree-runners', 'Snitch vs Allbirds'], ['bewakoof.com|mamaearth.in', 'Bewakoof vs Mamaearth']],
+  compare: [['snitch.co.in/products/mercury-4msfr0923|allbirds.com/products/mens-tree-runner-nz-medium-grey', 'Snitch vs Allbirds'], ['bewakoof.com|mamaearth.in', 'Bewakoof vs Mamaearth']],
 };
 let mode = 'page';
 
@@ -368,13 +370,13 @@ function redact(len, why) { return `<span class="redact" style="width:${len}ch">
 function agentView(r) {
   const p = r.product || {};
   const row = (k, v, why, len = 14) => `<dt>${k}</dt><dd>${v ? esc(v) : redact(len, why)}</dd>`;
-  const rating = p.rating ? `${p.rating.value}★ · ${p.rating.count ?? '?'} reviews` : '';
+  const rating = p.rating ? `${p.rating.value}★ · ${p.rating.count ?? '?'} review${p.rating.count == 1 ? '' : 's'}` : '';
   return `<dl class="spec">
     ${row('Product', p.name, 'no name', 18)}
     ${row('Price', p.price !== '' && p.price != null ? `${p.currency || '?'} ${p.price}` : '', 'unreadable', 10)}
     ${row('Stock', p.availability, 'unknown', 9)}
     ${row('Brand', p.brand, 'none', 10)}
-    ${row('SKU / GTIN', [p.sku, p.gtin].filter(Boolean).join(' · '), 'none', 12)}
+    ${row('SKU / GTIN', [...new Set([p.sku, p.gtin].filter(Boolean))].join(' · '), 'none', 12)}
     ${row('Rating', rating, 'not exposed', 12)}
     ${row('Shipping', p.shipping ? 'declared' : '', 'not declared', 12)}
     ${row('Returns', p.returns ? 'declared' : '', 'not declared', 12)}
@@ -530,7 +532,7 @@ const root = document.documentElement;
 const saved = (() => { try { return localStorage.getItem('theme'); } catch { return null; } })();
 if (saved) root.dataset.theme = saved;
 const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-const syncThemeBtn = () => { $('#theme').textContent = isDark() ? 'Light' : 'Dark'; document.querySelector('meta[name=theme-color]').content = isDark() ? '#131210' : '#f3f0e8'; };
+const syncThemeBtn = () => { $('#theme').textContent = isDark() ? 'Light' : 'Dark'; document.querySelector('meta[name=theme-color]').content = isDark() ? '#0b1220' : '#eef1f4'; };
 $('#theme').onclick = () => { root.dataset.theme = isDark() ? 'light' : 'dark'; try { localStorage.setItem('theme', root.dataset.theme); } catch {} syncThemeBtn(); };
 syncThemeBtn();
 

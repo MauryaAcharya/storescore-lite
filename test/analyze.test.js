@@ -106,6 +106,7 @@ test('time to first byte bands', () => {
 
 test('product link discovery and product-path detection', () => {
   assert.equal(findProductLink('<a href="/collections/all">x</a><a href="/products/blue-tee?variant=1">t</a>', 'https://s.in/'), 'https://s.in/products/blue-tee');
+  assert.equal(findProductLink('<a href="/products/digital-gift-cards">g</a><a href="`/products/${item.handle}`">x</a><a href="/products/wool-runner">w</a>', 'https://s.in/'), 'https://s.in/products/wool-runner');
   assert.ok(PRODUCT_PATH.test('/products/blue-tee'));
   assert.ok(PRODUCT_PATH.test('/p/blue-tee-123'));
   assert.ok(!PRODUCT_PATH.test('/collections/men'));

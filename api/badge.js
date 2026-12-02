@@ -11,7 +11,7 @@ function svg(label, value, color) {
   const w2 = 10 + value.length * 7;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w1 + w2}" height="20" role="img" aria-label="${esc(label)}: ${esc(value)}">
 <linearGradient id="g" x2="0" y2="100%"><stop offset="0" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-opacity=".1"/></linearGradient>
-<rect rx="3" width="${w1 + w2}" height="20" fill="#333"/><rect rx="3" x="${w1}" width="${w2}" height="20" fill="${color}"/>
+<rect rx="3" width="${w1 + w2}" height="20" fill="#0d1b2a"/><rect rx="3" x="${w1}" width="${w2}" height="20" fill="${color}"/>
 <rect rx="3" width="${w1 + w2}" height="20" fill="url(#g)"/>
 <g fill="#fff" font-family="Verdana,DejaVu Sans,sans-serif" font-size="11">
 <text x="${w1 / 2}" y="14" text-anchor="middle">${esc(label)}</text><text x="${w1 + w2 / 2}" y="14" text-anchor="middle" font-weight="bold">${esc(value)}</text></g></svg>`;

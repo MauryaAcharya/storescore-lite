@@ -6,7 +6,7 @@ Live: **https://storescore-lite.vercel.app**
 
 16 rule-based checks across 4 groups, 100 points, fixes ranked by what they're worth. You can score one product page, sample a **whole store** from its sitemap, or **compare** a store against a competitor. Every result comes with a ready **cold-email draft** that leads with the store's own number.
 
-I built it with Claude Code. Product spec: [docs/PRODUCT.md](docs/PRODUCT.md). Architecture and design decisions: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Product spec: [docs/PRODUCT.md](docs/PRODUCT.md). Architecture and design decisions: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Features
 
