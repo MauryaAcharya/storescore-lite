@@ -1,0 +1,11 @@
+store,url,score,grade,biggest_gap,opener
+"Allbirds","https://www.allbirds.com/products/digital-gift-cards",92,A,"Ratings an agent can read","I ran Allbirds's product page through an AI-agent readability check: 92/100. The biggest gap is ""ratings an agent can read"" (5 points), which means an AI shopping agent can't reliably read it."
+"boAt","https://www.boat-lifestyle.com/products/boat-stone-1800-plus",95,A,"Ratings an agent can read","I ran boAt's product page through an AI-agent readability check: 95/100. The biggest gap is ""ratings an agent can read"" (5 points), which means an AI shopping agent can't reliably read it."
+"The Souled Store","https://www.thesouledstore.com",,,"no product page reached: add a product URL",
+"Mamaearth","https://mamaearth.in/products/tea-tree-face-wash",100,A,"","Mamaearth's product pages score 100/100 for AI shopping agents, which is better than almost every store I checked."
+"Snitch","https://www.snitch.co.in/products/mercury-4msfr0923",40,D,"Product structured data (schema.org JSON-LD)","I ran Snitch's product page through an AI-agent readability check: 40/100. The biggest gap is ""product structured data (schema.org json-ld)"" (25 points), which means an AI shopping agent can't reliably read it."
+"Bombay Shaving Company","https://www.bombayshavingcompany.com/products/premium-toiletry-bag",100,A,"","Bombay Shaving Company's product pages score 100/100 for AI shopping agents, which is better than almost every store I checked."
+"Sugar Cosmetics","https://www.sugarcosmetics.com/products/dream-cover-spf15-mattifying-compact",100,A,"","Sugar Cosmetics's product pages score 100/100 for AI shopping agents, which is better than almost every store I checked."
+"The Whole Truth","https://thewholetruthfoods.com/products/hazelnut-millet-protein-bars",95,A,"Content readable without JavaScript","I ran The Whole Truth's product page through an AI-agent readability check: 95/100. The biggest gap is ""content readable without javascript"" (5 points), which means an AI shopping agent can't reliably read it."
+"Bewakoof","https://www.bewakoof.com",,,"no product page reached: add a product URL",
+"Nykaa","https://www.nykaa.com",,,"error: The store returned HTTP 403",

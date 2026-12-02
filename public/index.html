@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StoreScore Lite</title>
+<meta name="description" content="See what an AI shopping agent can read on your product page, scored out of 100 with the fixes that matter.">
+<style>
+  :root { --bg:#f7f6f2; --card:#fff; --ink:#16161a; --muted:#6b6b73; --line:#e4e2db; --accent:#c2410c; --good:#15803d; --mid:#b45309; --bad:#b91c1c; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#121214; --card:#1b1b1f; --ink:#ececf0; --muted:#9a9aa3; --line:#2c2c33; --accent:#fb923c; --good:#4ade80; --mid:#fbbf24; --bad:#f87171; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 64px; }
+  h1 { font-size: 34px; margin: 0 0 6px; letter-spacing: -0.02em; }
+  .sub { color: var(--muted); margin: 0 0 28px; }
+  form { display:flex; gap:8px; flex-wrap: wrap; }
+  input { flex:1 1 320px; padding:12px 14px; font-size:16px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); }
+  button { padding:12px 18px; font-size:16px; border:0; border-radius:10px; background:var(--accent); color:#fff; cursor:pointer; font-weight:600; }
+  button:disabled { opacity:.6; cursor:wait; }
+  .examples { color:var(--muted); font-size:14px; margin-top:10px; }
+  .examples a { color:inherit; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; margin-top:24px; }
+  .head { display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
+  .score { font-size:56px; font-weight:800; line-height:1; letter-spacing:-0.03em; }
+  .grade { font-size:14px; color:var(--muted); }
+  .url { color:var(--muted); font-size:14px; word-break:break-all; }
+  table { width:100%; border-collapse:collapse; margin-top:16px; font-size:15px; }
+  td { padding:9px 6px; border-top:1px solid var(--line); vertical-align:top; }
+  td.pts { white-space:nowrap; font-variant-numeric: tabular-nums; width:64px; font-weight:600; }
+  .detail { color:var(--muted); font-size:13px; }
+  .bar { height:6px; border-radius:3px; background:var(--line); margin-top:5px; overflow:hidden; }
+  .bar > i { display:block; height:100%; }
+  h2 { font-size:18px; margin:22px 0 8px; }
+  ol { margin:0; padding-left:20px; } li { margin-bottom:8px; }
+  .err { color:var(--bad); }
+  footer { color:var(--muted); font-size:13px; margin-top:40px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>StoreScore Lite</h1>
+  <p class="sub">Paste a product page or store URL. See what an AI shopping agent can actually read there, scored out of 100, with the fixes worth making first.</p>
+  <form id="f">
+    <input id="u" type="text" placeholder="e.g. mamaearth.in or a product URL" autocomplete="off" required>
+    <button id="b">Score it</button>
+  </form>
+  <div class="examples">Try: <a href="#" data-u="https://www.allbirds.com/products/mens-tree-runners">Allbirds</a> · <a href="#" data-u="https://www.boat-lifestyle.com">boAt</a> · <a href="#" data-u="https://www.snitch.co.in/products/mercury-4msfr0923">Snitch</a></div>
+  <div id="out"></div>
+  <footer>Rules only, no AI model: every point comes from something in the page's HTML or robots.txt. It reads the raw HTML the way many agents do, without running JavaScript.</footer>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const color = (got, max) => got === max ? 'var(--good)' : got === 0 ? 'var(--bad)' : 'var(--mid)';
+
+async function run(url) {
+  $('#b').disabled = true; $('#b').textContent = 'Checking…';
+  $('#out').innerHTML = '';
+  try {
+    const r = await fetch('/api/score?url=' + encodeURIComponent(url)).then(r => r.json());
+    if (r.error) throw new Error(r.error);
+    $('#out').innerHTML = `
+      <div class="card">
+        <div class="head">
+          <div class="score" style="color:${color(r.score >= 70 ? 1 : r.score >= 40 ? .5 : 0, 1)}">${r.score}</div>
+          <div><div class="grade">out of 100 · grade ${r.grade}</div>
+          <div class="url">${esc(r.url)}${r.followedFromHomepage ? '<br>(followed a product link from the page you gave)' : ''}</div>
+          ${r.productPage ? '' : '<div class="err" style="font-size:14px;margin-top:4px">This doesn\'t look like a product page, so the score is unfair. Paste a product URL.</div>'}</div>
+        </div>
+        <table>${r.checks.map(c => `
+          <tr><td class="pts">${c.got}/${c.max}</td>
+          <td>${esc(c.label)}${c.detail ? `<div class="detail">${esc(c.detail)}</div>` : ''}
+          <div class="bar"><i style="width:${100 * c.got / c.max}%;background:${color(c.got, c.max)}"></i></div></td></tr>`).join('')}
+        </table>
+        ${r.fixes.length ? `<h2>Fix these first</h2><ol>${r.fixes.slice(0, 4).map(f => `<li><b>+${f.lost}</b> ${esc(f.fix)}</li>`).join('')}</ol>` : '<h2>Nothing to fix. An agent can read this page well.</h2>'}
+      </div>`;
+  } catch (e) {
+    $('#out').innerHTML = `<div class="card err">Couldn't score that page: ${esc(e.message)}</div>`;
+  } finally {
+    $('#b').disabled = false; $('#b').textContent = 'Score it';
+  }
+}
+$('#f').addEventListener('submit', e => { e.preventDefault(); run($('#u').value); });
+document.querySelectorAll('[data-u]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); $('#u').value = a.dataset.u; run(a.dataset.u); }));
+</script>
+</body>
+</html>

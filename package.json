@@ -1,0 +1,13 @@
+{
+  "name": "storescore-lite",
+  "version": "1.0.0",
+  "description": "What can an AI shopping agent read on your product page? A rule-based score out of 100, with fixes and a cold-email opener per store.",
+  "private": true,
+  "scripts": {
+    "dev": "node dev-server.js",
+    "test": "node --test",
+    "score": "node cli.js"
+  },
+  "engines": { "node": ">=18" },
+  "license": "MIT"
+}
