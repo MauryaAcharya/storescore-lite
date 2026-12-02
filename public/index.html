@@ -3,199 +3,542 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>StoreScore Lite</title>
-<meta name="description" content="What can an AI shopping agent read on your store? A 16-check score out of 100, fixes ranked by points, competitor compare, and a cold-email opener.">
+<title>StoreScore Lite: can an AI agent buy from your store?</title>
+<meta name="description" content="An inspection report of what an AI shopping agent can read on your store: 16 checks, 100 points, fixes ranked by what they're worth.">
+<meta name="theme-color" content="#f3f0e8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23141412'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='20' fill='%23ff4f00' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#f7f6f2; --card:#fff; --ink:#16161a; --muted:#6b6b73; --line:#e4e2db; --soft:#f1efe9; --accent:#c2410c; --good:#15803d; --mid:#b45309; --bad:#b91c1c; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#121214; --card:#1b1b1f; --ink:#ececf0; --muted:#9a9aa3; --line:#2c2c33; --soft:#232328; --accent:#fb923c; --good:#4ade80; --mid:#fbbf24; --bad:#f87171; } }
+  :root {
+    --paper: #f3f0e8; --paper-2: #ebe7dc; --ink: #141412; --ink-2: #4a4843; --ink-3: #8a877f;
+    --rule: rgba(20,20,18,.14); --rule-strong: rgba(20,20,18,.85);
+    --signal: #e84a00; --pass: #2f6b3a; --warn: #a86a00;
+    --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+    --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+    --sans: "Hanken Grotesk", system-ui, sans-serif;
+  }
+  :root[data-theme="dark"] { --paper:#131210; --paper-2:#1c1b18; --ink:#ece8dd; --ink-2:#b8b3a6; --ink-3:#7d796f; --rule:rgba(236,232,221,.14); --rule-strong:rgba(236,232,221,.8); --signal:#ff6a1f; --pass:#7fbf86; --warn:#e0a63a; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper:#131210; --paper-2:#1c1b18; --ink:#ece8dd; --ink-2:#b8b3a6; --ink-3:#7d796f; --rule:rgba(236,232,221,.14); --rule-strong:rgba(236,232,221,.8); --signal:#ff6a1f; --pass:#7fbf86; --warn:#e0a63a; } }
+
   * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  main { max-width: 820px; margin: 0 auto; padding: 40px 16px 64px; }
-  h1 { font-size: 32px; margin: 0 0 4px; letter-spacing: -0.02em; }
-  .sub { color: var(--muted); margin: 0 0 22px; }
-  .tabs { display:flex; gap:4px; background:var(--soft); padding:4px; border-radius:12px; width:fit-content; margin-bottom:14px; flex-wrap:wrap; }
-  .tabs button { background:none; color:var(--muted); padding:8px 14px; font-size:14px; border-radius:9px; }
-  .tabs button[aria-selected="true"] { background:var(--card); color:var(--ink); box-shadow:0 1px 2px rgba(0,0,0,.08); }
-  form { display:flex; gap:8px; flex-wrap: wrap; }
-  input, select { flex:1 1 260px; padding:12px 14px; font-size:16px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); min-width:0; }
-  select { flex:0 0 auto; }
-  button { padding:12px 18px; font-size:16px; border:0; border-radius:10px; background:var(--accent); color:#fff; cursor:pointer; font-weight:600; font-family:inherit; }
-  button:disabled { opacity:.6; cursor:wait; }
-  button.ghost { background:var(--soft); color:var(--ink); font-weight:500; font-size:14px; padding:8px 12px; }
-  .examples { color:var(--muted); font-size:14px; margin-top:10px; }
-  .examples a { color:inherit; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; margin-top:20px; }
-  .head { display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
-  .score { font-size:60px; font-weight:800; line-height:1; letter-spacing:-0.03em; font-variant-numeric: tabular-nums; }
-  .muted { color:var(--muted); font-size:14px; }
-  .url { color:var(--muted); font-size:13px; word-break:break-all; }
-  .groups { display:grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap:10px; margin-top:18px; }
-  .g { background:var(--soft); border-radius:10px; padding:10px 12px; }
-  .g b { font-size:20px; font-variant-numeric: tabular-nums; }
-  h2 { font-size:17px; margin:22px 0 6px; }
-  h3 { font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin:18px 0 2px; }
-  table { width:100%; border-collapse:collapse; font-size:15px; }
-  td { padding:8px 6px; border-top:1px solid var(--line); vertical-align:top; }
-  td.pts { white-space:nowrap; font-variant-numeric: tabular-nums; width:62px; font-weight:600; }
-  td.vs { width:64px; text-align:right; font-variant-numeric: tabular-nums; font-weight:600; }
-  .detail { color:var(--muted); font-size:13px; word-break:break-word; }
-  .bar { height:5px; border-radius:3px; background:var(--line); margin-top:5px; overflow:hidden; }
-  .bar > i { display:block; height:100%; }
-  ol { margin:0; padding-left:20px; } li { margin-bottom:8px; }
-  .err { color:var(--bad); }
-  pre { background:var(--soft); padding:12px; border-radius:10px; white-space:pre-wrap; font:13px/1.5 ui-monospace, Consolas, monospace; margin:6px 0 0; }
-  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px; }
-  .pill { font-size:12px; padding:2px 8px; border-radius:99px; background:var(--soft); color:var(--muted); }
-  .bots { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
-  .compare-grid { display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-top:12px; }
-  .spinner { display:inline-block; width:14px; height:14px; border:2px solid currentColor; border-right-color:transparent; border-radius:50%; animation:spin .7s linear infinite; vertical-align:-2px; margin-right:6px; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  footer { color:var(--muted); font-size:13px; margin-top:36px; }
-  footer a { color:inherit; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.55 var(--sans); }
+  /* faint paper grain, pure CSS */
+  body::before { content:""; position:fixed; inset:0; pointer-events:none; opacity:.35; z-index:0;
+    background-image: radial-gradient(rgba(0,0,0,.035) 1px, transparent 1px); background-size: 3px 3px; }
+  .wrap { position:relative; z-index:1; max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  a { color: inherit; text-underline-offset: 3px; }
+  :focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+  .mono { font-family: var(--mono); }
+  .eyebrow { font: 500 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+
+  /* masthead */
+  .mast { display:flex; justify-content:space-between; align-items:baseline; gap:16px; padding: 18px 0 12px; border-bottom: 2px solid var(--rule-strong); }
+  .mast .brand { font: 400 22px/1 var(--serif); letter-spacing: -.01em; }
+  .mast .brand i { color: var(--signal); font-style: italic; }
+  .mast nav { display:flex; gap:18px; align-items:baseline; }
+  .mast nav a, .mast nav button { font: 500 12px var(--mono); letter-spacing:.06em; text-transform:uppercase; color: var(--ink-2); text-decoration:none; background:none; border:0; cursor:pointer; padding:0; }
+  .mast nav a:hover, .mast nav button:hover { color: var(--ink); }
+  .sub-mast { display:flex; justify-content:space-between; padding: 7px 0; border-bottom: 1px solid var(--rule); }
+
+  /* hero */
+  .hero { display:grid; grid-template-columns: 1.15fr .85fr; gap: 48px; padding: 56px 0 40px; align-items:end; }
+  h1 { font: 400 clamp(46px, 7.4vw, 92px)/.95 var(--serif); letter-spacing: -.025em; margin: 0; }
+  h1 em { color: var(--signal); }
+  .lede { color: var(--ink-2); font-size: 17px; max-width: 34ch; margin: 0 0 4px; }
+
+  /* the form: an instrument panel, not a search bar */
+  .panel { border: 1.5px solid var(--rule-strong); background: var(--paper); margin-top: 8px; }
+  .modes { display:flex; border-bottom: 1.5px solid var(--rule-strong); }
+  .modes button { flex:1; background:none; border:0; border-right:1.5px solid var(--rule-strong); padding: 11px 10px; font: 500 12px var(--mono); letter-spacing:.08em; text-transform:uppercase; color: var(--ink-3); cursor:pointer; text-align:left; }
+  .modes button:last-child { border-right:0; }
+  .modes button span { display:block; font: 400 11px var(--sans); letter-spacing:0; text-transform:none; margin-top:2px; }
+  .modes button[aria-selected="true"] { background: var(--ink); color: var(--paper); }
+  .modes button[aria-selected="true"] span { color: color-mix(in srgb, var(--paper) 70%, transparent); }
+  .fields { display:grid; grid-template-columns: 1fr auto; }
+  .fields.two { grid-template-columns: 1fr 1fr auto; }
+  .field { display:flex; flex-direction:column; padding: 10px 14px 12px; border-right:1.5px solid var(--rule-strong); min-width:0; }
+  .field label { font: 500 10px var(--mono); letter-spacing:.14em; text-transform:uppercase; color: var(--ink-3); }
+  .field input, .field select { border:0; background:transparent; color:var(--ink); font: 400 18px var(--sans); padding: 4px 0 0; outline: none; min-width: 0; width:100%; }
+  .field input::placeholder { color: var(--ink-3); }
+  .go { border:0; background: var(--signal); color:#fff; font: 600 13px var(--mono); letter-spacing:.1em; text-transform:uppercase; padding: 0 22px; cursor:pointer; min-height: 62px; }
+  .go:hover { filter: brightness(1.06); }
+  .go:disabled { cursor: progress; filter: saturate(.6); }
+  .samples { display:flex; gap: 6px 14px; flex-wrap:wrap; margin-top: 10px; font: 400 13px var(--mono); color: var(--ink-3); }
+  .samples button { background:none; border:0; padding:0; font: inherit; color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; cursor:pointer; }
+  .samples button:hover { color: var(--signal); text-decoration-color: currentColor; }
+
+  /* sections */
+  section { padding: 36px 0; border-top: 1px solid var(--rule); }
+  .sec-head { display:flex; justify-content:space-between; align-items:baseline; gap: 16px; margin-bottom: 18px; }
+  h2 { font: 400 34px/1.05 var(--serif); letter-spacing: -.015em; margin: 0; }
+  h2 small { font: 500 11px var(--mono); letter-spacing:.14em; color: var(--ink-3); text-transform:uppercase; display:block; margin-bottom: 8px; }
+
+  /* landing: how + leaderboard */
+  .how { display:grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1.5px solid var(--rule-strong); }
+  .how > div { padding: 18px 20px 6px 0; border-right: 1px solid var(--rule); }
+  .how > div + div { padding-left: 20px; }
+  .how > div:last-child { border-right: 0; }
+  .how .n { font: 400 44px/1 var(--serif); color: var(--signal); }
+  .how h3 { font: 600 15px var(--sans); margin: 8px 0 4px; }
+  .how p { color: var(--ink-2); margin: 0; font-size: 15px; }
+  .board { width:100%; border-collapse: collapse; font: 400 14px var(--mono); }
+  .board th { text-align:left; font: 500 10px var(--mono); letter-spacing:.14em; text-transform:uppercase; color: var(--ink-3); padding: 8px 0; border-bottom: 1.5px solid var(--rule-strong); }
+  .board td { padding: 11px 0; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+  .board td.num { text-align:right; font-weight:700; width: 70px; font-size: 16px; }
+  .board td.gap { color: var(--ink-2); font-family: var(--sans); font-size: 14px; padding-left: 20px; }
+  .board button { background:none; border:0; padding:0; font: inherit; color: var(--ink); cursor:pointer; text-align:left; }
+  .board button:hover { color: var(--signal); }
+  .board .barcol { width: 28%; padding-right: 4px; }
+  .tick { display:block; height: 10px; background: var(--ink); }
+  .finding { font: 400 italic 26px/1.25 var(--serif); margin: 22px 0 0; max-width: 40ch; }
+  .finding b { font-style: normal; color: var(--signal); font-weight: 400; }
+
+  /* report */
+  .report-top { display:grid; grid-template-columns: auto 1fr auto; gap: 32px; align-items:end; padding: 40px 0 28px; border-top: 2px solid var(--rule-strong); }
+  .big { font: 400 clamp(110px, 17vw, 210px)/.78 var(--serif); letter-spacing: -.05em; font-variant-numeric: lining-nums; }
+  .big sup { font: 500 14px var(--mono); letter-spacing: .1em; vertical-align: top; position: relative; top: 14px; margin-left: 6px; color: var(--ink-3); }
+  .verdict { font: 400 italic 30px/1.15 var(--serif); margin: 0 0 8px; max-width: 22ch; }
+  .meta { font: 400 12px/1.6 var(--mono); color: var(--ink-3); overflow-wrap: anywhere; }
+  .meta b { color: var(--ink-2); font-weight: 500; }
+  .stamp { width: 132px; height: 132px; border: 3px solid var(--signal); border-radius: 50%; display:grid; place-items:center; color: var(--signal); transform: rotate(-11deg); text-align:center; position:relative; mix-blend-mode: multiply; }
+  :root[data-theme="dark"] .stamp { mix-blend-mode: normal; }
+  .stamp::before { content:""; position:absolute; inset:6px; border: 1px solid var(--signal); border-radius: 50%; }
+  .stamp b { font: 400 64px/.8 var(--serif); display:block; }
+  .stamp span { font: 600 9px var(--mono); letter-spacing: .2em; }
+  .stamp.pass { color: var(--pass); border-color: var(--pass); }
+  .stamp.pass::before { border-color: var(--pass); }
+
+  .groups { display:grid; grid-template-columns: repeat(4, 1fr); border-top: 1.5px solid var(--rule-strong); border-bottom: 1px solid var(--rule); }
+  .group { padding: 14px 16px 16px 0; }
+  .group + .group { padding-left: 16px; border-left: 1px solid var(--rule); }
+  .group .v { font: 400 40px/1 var(--serif); }
+  .group .v small { font: 400 14px var(--mono); color: var(--ink-3); }
+  .ruler { display:flex; gap: 2px; margin-top: 10px; height: 14px; }
+  .ruler i { flex:1; background: var(--rule); }
+  .ruler i.on { background: var(--ink); }
+  .ruler i.on.low { background: var(--signal); }
+
+  /* agent's eyes */
+  .eyes { display:grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1.5px solid var(--rule-strong); }
+  .eyes > div { padding: 22px; }
+  .eyes > div + div { border-left: 1.5px solid var(--rule-strong); background: var(--paper-2); }
+  .spec { display:grid; grid-template-columns: 120px 1fr; gap: 0; font: 400 14px var(--mono); }
+  .spec dt { color: var(--ink-3); padding: 9px 0; border-bottom: 1px dashed var(--rule); font-size: 11px; letter-spacing:.1em; text-transform: uppercase; }
+  .spec dd { margin:0; padding: 8px 0; border-bottom: 1px dashed var(--rule); min-width:0; overflow-wrap:anywhere; }
+  .redact { display:inline-block; background: var(--ink); color: transparent; border-radius: 1px; user-select: none; position: relative; height: 1.15em; vertical-align: -3px; }
+  .redact + .why { font: 400 11px var(--mono); color: var(--signal); margin-left: 8px; letter-spacing: .04em; }
+  .eyes .caption { font: 400 italic 21px/1.3 var(--serif); margin: 0 0 14px; }
+  .bots { display:grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0; border-top: 1px solid var(--rule); margin-top: 6px; }
+  .bot { font: 400 12px var(--mono); padding: 8px 0; border-bottom: 1px solid var(--rule); display:flex; gap: 8px; }
+  .bot .m { width: 14px; font-weight: 700; }
+  .ok { color: var(--pass); } .no { color: var(--signal); } .mid { color: var(--warn); }
+
+  /* fixes */
+  .fixes { list-style:none; margin:0; padding:0; counter-reset: f; }
+  .fixes li { display:grid; grid-template-columns: 54px 82px 1fr; gap: 12px; align-items: baseline; padding: 16px 0; border-bottom: 1px solid var(--rule); counter-increment: f; }
+  .fixes li::before { content: counter(f, decimal-leading-zero); font: 400 13px var(--mono); color: var(--ink-3); }
+  .fixes .pts { font: 400 34px/1 var(--serif); color: var(--signal); }
+  .fixes .what { font-weight: 600; display:block; }
+  .fixes .how-to { color: var(--ink-2); }
+  .fixes .rate { font: 400 11px var(--mono); color: var(--ink-3); }
+
+  /* receipt checklist */
+  .receipt { columns: 2; column-gap: 48px; }
+  .rgroup { break-inside: avoid; margin-bottom: 26px; }
+  .rgroup h3 { display:flex; justify-content:space-between; font: 600 11px var(--mono); letter-spacing:.14em; text-transform:uppercase; border-bottom: 1.5px solid var(--rule-strong); padding-bottom: 6px; margin: 0 0 2px; }
+  .line { display:grid; grid-template-columns: 18px 1fr auto; gap: 10px; align-items: baseline; padding: 7px 0; font-size: 14.5px; }
+  .line .m { font: 700 13px var(--mono); }
+  .line .l { display:flex; align-items: baseline; gap: 6px; min-width: 0; }
+  .line .l .t { flex: 0 1 auto; }
+  .line .l::after { content:""; flex: 1 1 20px; border-bottom: 1.5px dotted var(--ink-3); opacity: .5; transform: translateY(-3px); min-width: 20px; }
+  .line .p { font: 500 13px var(--mono); white-space: nowrap; }
+  .line .d { grid-column: 2 / 4; font: 400 12px var(--mono); color: var(--ink-3); margin-top: -4px; overflow-wrap:anywhere; }
+  .total { display:flex; justify-content:space-between; border-top: 2px solid var(--rule-strong); border-bottom: 2px solid var(--rule-strong); padding: 10px 0; font: 700 15px var(--mono); margin-top: 6px; }
+
+  /* sampled pages */
+  .pages { font: 400 13px var(--mono); }
+  .pages div { display:grid; grid-template-columns: 50px 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--rule); }
+  .pages b { font-size: 16px; }
+  .pages span { overflow-wrap:anywhere; color: var(--ink-2); }
+
+  /* outreach */
+  .letter { border: 1.5px solid var(--rule-strong); background: var(--paper-2); }
+  .letter .hdr { display:grid; grid-template-columns: 80px 1fr; border-bottom: 1px solid var(--rule); font: 400 13px var(--mono); }
+  .letter .hdr > * { padding: 10px 16px; border-bottom: 1px solid var(--rule); }
+  .letter .hdr .k { color: var(--ink-3); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; border-right: 1px solid var(--rule); padding-top: 13px; }
+  .letter .hdr select { font: inherit; background: transparent; color: var(--ink); border: 0; width: 100%; padding: 0; }
+  .letter pre { margin: 0; padding: 20px; white-space: pre-wrap; font: 400 15px/1.65 var(--sans); }
+  .actions { display:flex; flex-wrap: wrap; gap: 0; border-top: 1px solid var(--rule); }
+  .actions button, .actions a { flex: 1 1 auto; background: none; border: 0; border-right: 1px solid var(--rule); padding: 12px 14px; font: 500 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink); cursor: pointer; text-decoration: none; text-align: center; }
+  .actions > :last-child { border-right: 0; }
+  .actions button:hover, .actions a:hover { background: var(--ink); color: var(--paper); }
+  .badge-row { display:flex; align-items:center; gap: 16px; flex-wrap: wrap; margin-top: 18px; }
+
+  /* compare */
+  .duel { display:grid; grid-template-columns: 1fr auto 1fr; gap: 24px; align-items: end; padding: 40px 0 28px; border-top: 2px solid var(--rule-strong); }
+  .duel .side .big { font-size: clamp(90px, 13vw, 160px); }
+  .duel .vs { font: 400 italic 40px var(--serif); color: var(--ink-3); padding-bottom: 20px; }
+  .duel .side:last-child { text-align: right; }
+  .duel .lead { color: var(--signal); font: 500 11px var(--mono); letter-spacing:.14em; text-transform: uppercase; }
+  .vstable { width:100%; border-collapse: collapse; font-size: 14.5px; }
+  .vstable td { padding: 9px 0; border-bottom: 1px solid var(--rule); }
+  .vstable td.n { font: 500 14px var(--mono); text-align: center; width: 96px; padding-inline: 6px; }
+  .vstable td.n.eyebrow { font-size: 10px; overflow-wrap: anywhere; line-height: 1.3; }
+  .vstable tr.g td { font: 600 11px var(--mono); letter-spacing:.14em; text-transform: uppercase; border-bottom: 1.5px solid var(--rule-strong); padding-top: 22px; }
+  .vstable td.n.win { background: color-mix(in srgb, var(--pass) 12%, transparent); }
+
+  /* loading log + errors */
+  .log { font: 400 13px/1.9 var(--mono); padding: 26px 0; border-top: 2px solid var(--rule-strong); color: var(--ink-2); }
+  .log div { opacity: 0; animation: in .25s forwards; }
+  .log div::before { content: "› "; color: var(--signal); }
+  .log .cursor::after { content: "▍"; animation: blink 1s steps(2) infinite; color: var(--signal); }
+  @keyframes in { to { opacity: 1; } }
+  @keyframes blink { 50% { opacity: 0; } }
+  .error { border-top: 2px solid var(--signal); padding: 22px 0; }
+  .error p { font: 400 italic 26px/1.2 var(--serif); margin: 0 0 6px; }
+  .error .meta { color: var(--ink-2); }
+
+  footer { border-top: 2px solid var(--rule-strong); margin-top: 40px; padding: 18px 0 40px; display:flex; justify-content:space-between; gap: 20px; flex-wrap: wrap; font: 400 12px/1.6 var(--mono); color: var(--ink-3); }
+  footer p { margin: 0; max-width: 60ch; }
+
+  .reveal { animation: rise .5s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .log div { opacity: 1; } }
+
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; gap: 22px; padding-top: 36px; }
+    .report-top { grid-template-columns: 1fr auto; }
+    .report-top .verdict-col { grid-column: 1 / -1; order: 3; }
+    .groups { grid-template-columns: 1fr 1fr; }
+    .group:nth-child(3) { padding-left: 0; border-left: 0; }
+    .group:nth-child(n+3) { border-top: 1px solid var(--rule); }
+    .eyes { grid-template-columns: 1fr; }
+    .eyes > div + div { border-left: 0; border-top: 1.5px solid var(--rule-strong); }
+    .receipt { columns: 1; }
+    .how { grid-template-columns: 1fr; }
+    .how > div, .how > div + div { padding: 16px 0; border-right: 0; border-bottom: 1px solid var(--rule); }
+  }
+  @media (max-width: 560px) {
+    .wrap { padding: 0 16px; }
+    .mast nav .hide-s { display: none; }
+    .sub-mast span:last-child { display: none; }
+    .fields, .fields.two { grid-template-columns: 1fr; }
+    .field { border-right: 0; border-bottom: 1.5px solid var(--rule-strong); }
+    .go { min-height: 52px; }
+    .modes button span { display: none; }
+    .stamp { width: 96px; height: 96px; } .stamp b { font-size: 44px; }
+    .fixes li { grid-template-columns: 64px 1fr; } .fixes li::before { display: none; }
+    .duel { grid-template-columns: 1fr 1fr; } .duel .vs { display: none; }
+    .spec { grid-template-columns: 92px 1fr; }
+    .board td.gap, .board th:last-child { display: none; }
+    .board .barcol { width: 34%; }
+    h2 { font-size: 28px; }
+  }
 </style>
 </head>
 <body>
-<main>
-  <h1>StoreScore Lite</h1>
-  <p class="sub">What can an AI shopping agent read on your store, and can it finish a purchase? 16 checks, 100 points, fixes ranked by what they're worth.</p>
+<div class="wrap">
+  <header class="mast">
+    <a class="brand" href="/" style="text-decoration:none">StoreScore <i>Lite</i></a>
+    <nav>
+      <a href="#how" class="hide-s">Method</a>
+      <a href="/api/score?url=mamaearth.in" class="hide-s">API</a>
+      <a href="https://github.com/MauryaAcharya/storescore-lite">Code</a>
+      <button id="theme" type="button" aria-label="Toggle dark mode">Dark</button>
+    </nav>
+  </header>
+  <div class="sub-mast"><span class="eyebrow">Agent readability inspection · 16 checks · 100 points</span><span class="eyebrow">Rules, not a model</span></div>
 
-  <div class="tabs" role="tablist">
-    <button role="tab" data-mode="page" aria-selected="true">Product page</button>
-    <button role="tab" data-mode="store" aria-selected="false">Whole store</button>
-    <button role="tab" data-mode="compare" aria-selected="false">Compare</button>
+  <div class="hero">
+    <div>
+      <h1>Can an AI agent <em>buy</em> from your store?</h1>
+    </div>
+    <div>
+      <p class="lede">Agents don't see your design. They read your HTML. This report shows exactly what they find, what they miss, and what each fix is worth.</p>
+    </div>
   </div>
 
-  <form id="f">
-    <input id="u" type="text" placeholder="Product URL or store domain" autocomplete="off" required>
-    <input id="v" type="text" placeholder="Competitor URL or domain" autocomplete="off" hidden>
-    <select id="n" hidden aria-label="Products to sample"><option value="3">3 products</option><option value="5">5 products</option></select>
-    <button id="b">Score it</button>
+  <form class="panel" id="f" autocomplete="off">
+    <div class="modes" role="tablist" aria-label="Inspection type">
+      <button type="button" role="tab" data-mode="page" aria-selected="true">Product page<span>One URL, in-depth</span></button>
+      <button type="button" role="tab" data-mode="store" aria-selected="false">Whole store<span>Samples the sitemap</span></button>
+      <button type="button" role="tab" data-mode="compare" aria-selected="false">Versus<span>You vs a competitor</span></button>
+    </div>
+    <div class="fields" id="fields">
+      <div class="field"><label for="u" id="ulabel">Store or product URL</label><input id="u" name="u" type="text" inputmode="url" placeholder="mamaearth.in" required></div>
+      <div class="field" id="vbox" hidden><label for="v">Competitor</label><input id="v" name="v" type="text" inputmode="url" placeholder="allbirds.com"></div>
+      <div class="field" id="nbox" hidden style="max-width:150px"><label for="n">Sample</label><select id="n"><option value="3">3 products</option><option value="5">5 products</option></select></div>
+      <button class="go" id="go" type="submit">Inspect</button>
+    </div>
   </form>
-  <div class="examples" id="ex"></div>
-  <div id="out"></div>
+  <div class="samples" id="samples"></div>
+
+  <main id="out" aria-live="polite"></main>
+
+  <div id="landing">
+    <section id="how">
+      <div class="sec-head"><h2><small>Method</small>Three things an agent does before it buys</h2></div>
+      <div class="how">
+        <div><div class="n">i.</div><h3>Asks if it's allowed in</h3><p>We read robots.txt for nine AI agents, from GPTBot and ClaudeBot to Perplexity, and check for an llms.txt guide.</p></div>
+        <div><div class="n">ii.</div><h3>Reads the raw page</h3><p>We fetch the HTML without running JavaScript, the way many agents do, and pull out the structured product data.</p></div>
+        <div><div class="n">iii.</div><h3>Tries to complete the order</h3><p>Price, currency, stock, shipping and returns. If any of these is missing, the agent moves on to a store it can read.</p></div>
+      </div>
+    </section>
+    <section>
+      <div class="sec-head"><h2><small>Field notes · 10 Indian D2C stores · Dec 2026</small>The leaderboard</h2><span class="eyebrow">Click a store to re-run it</span></div>
+      <table class="board" id="board"></table>
+      <p class="finding">7 of 8 stores we could score <b>don't tell agents what shipping costs</b> or how returns work. Most of them could fix that in an afternoon.</p>
+    </section>
+  </div>
 
   <footer>
-    Rules only, no AI model: every point comes from the page's HTML, robots.txt, llms.txt, sitemap or response time. It reads raw HTML without running JavaScript, the way many agents do.
-    · <a href="https://github.com/MauryaAcharya/storescore-lite">Code</a> · <a href="/api/score?url=mamaearth.in">JSON API</a>
+    <p>StoreScore Lite reads raw HTML, robots.txt, llms.txt, sitemaps and response time. Every point comes from a rule you can check, and there's no AI model in the scoring. A store we can't verify gets no score.</p>
+    <p><a href="https://github.com/MauryaAcharya/storescore-lite">Source</a> · <a href="https://github.com/MauryaAcharya/storescore-lite/blob/main/docs/ARCHITECTURE.md">Architecture</a> · Built by Maurya Acharya</p>
   </footer>
-</main>
+</div>
+
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
-const color = (got, max) => got >= max ? 'var(--good)' : got === 0 ? 'var(--bad)' : 'var(--mid)';
-const scoreColor = s => s >= 70 ? 'var(--good)' : s >= 40 ? 'var(--mid)' : 'var(--bad)';
-const GROUP_ORDER = ['data', 'purchase', 'access', 'hygiene'];
-const EXAMPLES = {
-  page: [['Allbirds', 'https://www.allbirds.com/products/mens-tree-runners'], ['The Whole Truth', 'thewholetruthfoods.com'], ['Snitch', 'https://www.snitch.co.in/products/mercury-4msfr0923']],
-  store: [['Mamaearth', 'mamaearth.in'], ['The Souled Store', 'thesouledstore.com'], ['boAt', 'boat-lifestyle.com']],
-  compare: [['Snitch vs Allbirds', 'https://www.snitch.co.in/products/mercury-4msfr0923|https://www.allbirds.com/products/mens-tree-runners'], ['Whole Truth vs Mamaearth', 'thewholetruthfoods.com|mamaearth.in']],
+const host = u => { try { return new URL(/^https?:/.test(u) ? u : 'https://' + u).hostname.replace(/^www\./, ''); } catch { return u; } };
+const GROUPS = ['data', 'purchase', 'access', 'hygiene'];
+const mark = (got, max) => got >= max ? ['✓', 'ok'] : got === 0 ? ['✕', 'no'] : ['~', 'mid'];
+
+// Real results from the batch run (examples/scores.csv), shown before anyone types.
+const BOARD = [
+  ['Mamaearth', 'mamaearth.in', 100, 'Nothing to fix'],
+  ['Bombay Shaving Company', 'bombayshavingcompany.com', 90, 'Shipping details'],
+  ['Sugar Cosmetics', 'in.sugarcosmetics.com', 88, 'Shipping details'],
+  ['Allbirds', 'allbirds.com', 81, 'Shipping details'],
+  ['boAt', 'boat-lifestyle.com', 81, 'Syntax error in product data'],
+  ['The Whole Truth', 'thewholetruthfoods.com', 79, 'Shipping details'],
+  ['The Souled Store', 'thesouledstore.com', 52, 'No machine-readable price'],
+  ['Bewakoof', 'bewakoof.com', 31, 'No product data at all'],
+];
+$('#board').innerHTML = '<tr><th>Store</th><th class="barcol"></th><th style="text-align:right">Score</th><th style="padding-left:20px">Biggest gap</th></tr>' +
+  BOARD.map(([n, d, s, g]) => `<tr><td><button type="button" data-store="${d}">${esc(n)}</button></td><td class="barcol"><span class="tick" style="width:${s}%;${s < 60 ? 'background:var(--signal)' : ''}"></span></td><td class="num">${s}</td><td class="gap">${esc(g)}</td></tr>`).join('');
+document.querySelectorAll('[data-store]').forEach(b => b.onclick = () => { setMode('store'); $('#u').value = b.dataset.store; run(); });
+
+const SAMPLES = {
+  page: [['allbirds.com/products/mens-tree-runners', 'Allbirds tree runner'], ['thewholetruthfoods.com', 'The Whole Truth'], ['snitch.co.in/products/mercury-4msfr0923', 'Snitch shirt']],
+  store: [['thesouledstore.com', 'The Souled Store'], ['boat-lifestyle.com', 'boAt'], ['mamaearth.in', 'Mamaearth']],
+  compare: [['snitch.co.in/products/mercury-4msfr0923|allbirds.com/products/mens-tree-runners', 'Snitch vs Allbirds'], ['bewakoof.com|mamaearth.in', 'Bewakoof vs Mamaearth']],
 };
 let mode = 'page';
 
-function setMode(m, push = true) {
+function setMode(m) {
   mode = m;
-  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-selected', b.dataset.mode === m));
-  $('#v').hidden = m !== 'compare'; $('#v').required = m === 'compare';
-  $('#n').hidden = m !== 'store';
-  $('#u').placeholder = m === 'page' ? 'Product URL or store domain' : m === 'store' ? 'Store domain, e.g. mamaearth.in' : 'Your store or product URL';
-  $('#ex').innerHTML = 'Try: ' + EXAMPLES[m].map(([l, u]) => `<a href="#" data-u="${esc(u)}">${esc(l)}</a>`).join(' · ');
-  document.querySelectorAll('#ex [data-u]').forEach(a => a.onclick = e => { e.preventDefault(); const [x, y] = a.dataset.u.split('|'); $('#u').value = x; $('#v').value = y || ''; go(); });
-  if (push) $('#out').innerHTML = '';
+  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.mode === m)));
+  $('#vbox').hidden = m !== 'compare'; $('#v').required = m === 'compare';
+  $('#nbox').hidden = m !== 'store';
+  $('#fields').className = 'fields' + (m === 'page' ? '' : ' two');
+  $('#ulabel').textContent = m === 'store' ? 'Store domain' : m === 'compare' ? 'Your store or product' : 'Store or product URL';
+  $('#samples').innerHTML = '<span>Try</span>' + SAMPLES[m].map(([u, l]) => `<button type="button" data-u="${esc(u)}">${esc(l)}</button>`).join('');
+  document.querySelectorAll('#samples [data-u]').forEach(b => b.onclick = () => { const [a, c] = b.dataset.u.split('|'); $('#u').value = a; $('#v').value = c || ''; run(); });
 }
 document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+// arrow keys between tabs
+$('.modes').addEventListener('keydown', e => {
+  if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+  const tabs = [...document.querySelectorAll('[data-mode]')];
+  const i = tabs.findIndex(t => t.dataset.mode === mode) + (e.key === 'ArrowRight' ? 1 : -1);
+  const t = tabs[(i + tabs.length) % tabs.length]; setMode(t.dataset.mode); t.focus();
+});
 
-function copyBtn(label, text) {
-  const id = 'c' + Math.random().toString(36).slice(2);
-  setTimeout(() => { const b = document.getElementById(id); if (b) b.onclick = () => navigator.clipboard.writeText(text).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = label, 1200); }); });
-  return `<button type="button" class="ghost" id="${id}">${esc(label)}</button>`;
+function verdict(s) {
+  if (s >= 90) return 'An agent can read this and buy with confidence.';
+  if (s >= 75) return 'Readable, but an agent would hesitate at checkout.';
+  if (s >= 50) return 'An agent can find it, but can\'t safely buy it.';
+  if (s >= 30) return 'Mostly invisible to AI shoppers.';
+  return 'To an agent, this store is a blank page.';
 }
 
-function checksTable(r) {
-  return GROUP_ORDER.map(gid => {
-    const g = r.groups.find(x => x.id === gid);
-    const rows = r.checks.filter(c => c.group === gid).map(c => `
-      <tr><td class="pts">${c.got}/${c.max}</td>
-      <td>${esc(c.label)}${c.passRate != null ? ` <span class="pill">${Math.round(c.passRate * 100)}% of pages</span>` : ''}
-      ${c.detail ? `<div class="detail">${esc(c.detail)}</div>` : ''}
-      <div class="bar"><i style="width:${100 * c.got / c.max}%;background:${color(c.got, c.max)}"></i></div></td></tr>`).join('');
-    return `<h3>${esc(g.label)} · ${g.got}/${g.max}</h3><table>${rows}</table>`;
-  }).join('');
+const ruler = (got, max) => {
+  const n = max > 20 ? 25 : max * 2;
+  const lit = Math.round((got / max) * n);
+  return `<div class="ruler" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i class="${i < lit ? 'on' + (got / max < 0.5 ? ' low' : '') : ''}"></i>`).join('')}</div>`;
+};
+
+function redact(len, why) { return `<span class="redact" style="width:${len}ch">&nbsp;</span><span class="why">${esc(why)}</span>`; }
+
+function agentView(r) {
+  const p = r.product || {};
+  const row = (k, v, why, len = 14) => `<dt>${k}</dt><dd>${v ? esc(v) : redact(len, why)}</dd>`;
+  const rating = p.rating ? `${p.rating.value}★ · ${p.rating.count ?? '?'} reviews` : '';
+  return `<dl class="spec">
+    ${row('Product', p.name, 'no name', 18)}
+    ${row('Price', p.price !== '' && p.price != null ? `${p.currency || '?'} ${p.price}` : '', 'unreadable', 10)}
+    ${row('Stock', p.availability, 'unknown', 9)}
+    ${row('Brand', p.brand, 'none', 10)}
+    ${row('SKU / GTIN', [p.sku, p.gtin].filter(Boolean).join(' · '), 'none', 12)}
+    ${row('Rating', rating, 'not exposed', 12)}
+    ${row('Shipping', p.shipping ? 'declared' : '', 'not declared', 12)}
+    ${row('Returns', p.returns ? 'declared' : '', 'not declared', 12)}
+  </dl>`;
 }
 
-function resultCard(r) {
-  const store = new URL(r.url || r.origin).hostname.replace(/^www\./, '');
-  const shareUrl = location.origin + location.pathname + '?' + new URLSearchParams(mode === 'store' ? { store: r.origin, n: $('#n').value } : { url: r.input || r.url });
-  const badge = `${location.origin}/api/badge?url=${encodeURIComponent(r.url || r.origin)}`;
+function copy(btn, text) {
+  navigator.clipboard.writeText(text).then(() => { const t = btn.textContent; btn.textContent = 'Copied ✓'; setTimeout(() => btn.textContent = t, 1300); });
+}
+
+function report(r) {
+  const isStore = !!r.origin;
+  const name = host(isStore ? r.origin : r.url);
+  const share = location.origin + '/?' + new URLSearchParams(isStore ? { store: name, n: $('#n').value } : { url: r.input || r.url });
+  const badge = `${location.origin}/api/badge?url=${encodeURIComponent(isStore ? r.origin : r.url)}`;
+  const blocked = r.bots.filter(b => !b.allowed).length;
+  const good = r.score >= 75;
   const o = r.outreach;
+  const totalMax = r.checks.reduce((s, c) => s + c.max, 0);
+
   return `
-    <div class="card">
-      <div class="head">
-        <div class="score" style="color:${scoreColor(r.score)}">${r.score}</div>
-        <div><div class="muted">out of 100 · grade ${r.grade}${r.spread ? ` · range ${r.spread.min}–${r.spread.max} across ${r.pages.filter(p => !p.error).length} pages` : ''}</div>
-        <div class="url">${esc(r.url || r.origin)}${r.via && r.via !== 'direct' ? ` <span class="pill">found via ${esc(r.via)}</span>` : ''}${r.method ? ` <span class="pill">${esc(r.method)}</span>` : ''}</div>
-        ${r.productPage === false ? '<div class="err" style="font-size:14px;margin-top:4px">No product page reached, so this score is unfair. Try Whole store mode, or paste a product URL.</div>' : ''}</div>
+  <div class="reveal">
+    <div class="report-top">
+      <div class="big">${r.score}<sup>/100</sup></div>
+      <div class="verdict-col">
+        <p class="verdict">${verdict(r.score)}</p>
+        <div class="meta"><b>${esc(name)}</b>${isStore ? ` · ${esc(r.method)} · range ${r.spread.min}–${r.spread.max}` : ''}${r.via && r.via !== 'direct' ? ` · product found via ${esc(r.via)}` : ''}<br>${esc(r.url || '')}<br>inspected ${new Date(r.scoredAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</div>
+        ${r.productPage === false ? '<div class="meta no" style="margin-top:6px">No product page reached, so this score isn\'t fair. Try Whole store, or paste a product URL.</div>' : ''}
       </div>
-      <div class="groups">${GROUP_ORDER.map(id => r.groups.find(g => g.id === id)).map(g => `<div class="g"><div class="muted">${esc(g.label)}</div><b style="color:${color(g.got, g.max)}">${g.got}</b><span class="muted">/${g.max}</span></div>`).join('')}</div>
-      ${r.fixes.length ? `<h2>Fix these first</h2><ol>${r.fixes.slice(0, 4).map(f => `<li><b>+${f.lost}</b> ${esc(f.fix)}</li>`).join('')}</ol>` : '<h2>Nothing to fix. An agent can read this store well.</h2>'}
-      <h2>All checks</h2>${checksTable(r)}
-      <h3>AI agents vs robots.txt</h3>
-      <div class="bots">${r.bots.map(b => `<span class="pill" style="color:${b.allowed ? 'var(--good)' : 'var(--bad)'}">${b.allowed ? '✓' : '✕'} ${esc(b.bot)}</span>`).join('')}</div>
-      ${r.pages ? `<h3>Pages sampled</h3><table>${r.pages.map(p => `<tr><td class="pts">${p.error ? '!' : p.score}</td><td><div class="detail">${esc(p.name || '')}</div><div class="url">${esc(p.url)}${p.error ? ' · ' + esc(p.error) : ''}</div></td></tr>`).join('')}</table>` : ''}
-      ${o && o.email ? `
-        <h2>Outreach draft</h2>
-        <div class="muted">Subject options</div>
-        <pre>${o.email.subjects.map(esc).join('\n')}</pre>
-        <pre>${esc(o.email.body)}</pre>
-        <div class="row">${copyBtn('Copy opener', o.opener)}${copyBtn('Copy email', 'Subject: ' + o.email.subject + '\n\n' + o.email.body)}${copyBtn('Copy follow-up', o.followUp)}</div>` : ''}
-      <h2>Share</h2>
-      <div class="row">${copyBtn('Copy report link', shareUrl)}${copyBtn('Copy badge HTML', `<a href="${shareUrl}"><img src="${badge}" alt="AI-agent ready score"></a>`)}<img src="${badge}" alt="badge preview" height="20"></div>
-    </div>`;
+      <div class="stamp ${good ? 'pass' : ''}" aria-label="Grade ${r.grade}"><div><b>${r.grade}</b><span>GRADE</span></div></div>
+    </div>
+
+    <div class="groups">${GROUPS.map(id => { const g = r.groups.find(x => x.id === id); return `<div class="group"><div class="eyebrow">${esc(g.label)}</div><div class="v">${g.got}<small> / ${g.max}</small></div>${ruler(g.got, g.max)}</div>`; }).join('')}</div>
+
+    <section>
+      <div class="sec-head"><h2><small>Exhibit A</small>Through the agent's eyes</h2><span class="eyebrow">${isStore ? 'weakest sampled page' : 'this page'}</span></div>
+      <div class="eyes">
+        <div>
+          <p class="caption">What a shopping agent can extract from the raw HTML. Every black bar is something it has to guess, or give up on.</p>
+          ${agentView(r)}
+        </div>
+        <div>
+          <p class="caption">${blocked ? `${blocked} of ${r.bots.length} AI agents are turned away at the door.` : `All ${r.bots.length} AI agents are allowed in.`}</p>
+          <div class="bots">${r.bots.map(b => `<div class="bot"><span class="m ${b.allowed ? 'ok' : 'no'}">${b.allowed ? '✓' : '✕'}</span>${esc(b.bot)}</div>`).join('')}</div>
+          <p class="meta" style="margin-top:14px">From robots.txt. llms.txt: <b>${r.checks.find(c => c.id === 'llms').got ? 'published' : 'missing'}</b> · machine endpoint: <b>${r.checks.find(c => c.id === 'endpoint').got ? 'yes' : 'none'}</b> · first byte: <b>${esc(r.checks.find(c => c.id === 'ttfb').detail)}</b></p>
+        </div>
+      </div>
+    </section>
+
+    ${r.fixes.length ? `<section>
+      <div class="sec-head"><h2><small>Exhibit B</small>Fix these, in this order</h2><span class="eyebrow">points recovered</span></div>
+      <ol class="fixes">${r.fixes.slice(0, 5).map(f => `<li><span class="pts">+${f.lost}</span><div><span class="what">${esc(f.label)}</span><span class="how-to">${esc(f.fix)}</span>${f.passRate != null ? `<div class="rate">passing on ${Math.round(f.passRate * 100)}% of sampled pages</div>` : ''}</div></li>`).join('')}</ol>
+    </section>` : ''}
+
+    <section>
+      <div class="sec-head"><h2><small>Exhibit C</small>The full inspection</h2><span class="eyebrow">16 checks</span></div>
+      <div class="receipt">${GROUPS.map(id => {
+        const g = r.groups.find(x => x.id === id);
+        return `<div class="rgroup"><h3><span>${esc(g.label)}</span><span>${g.got}/${g.max}</span></h3>${r.checks.filter(c => c.group === id).map(c => { const [m, cls] = mark(c.got, c.max); return `<div class="line"><span class="m ${cls}">${m}</span><span class="l"><span class="t">${esc(c.label)}</span></span><span class="p">${c.got}/${c.max}</span>${c.detail ? `<span class="d">${esc(c.detail)}${c.passRate != null ? ` · ${Math.round(c.passRate * 100)}% of pages` : ''}</span>` : ''}</div>`; }).join('')}</div>`;
+      }).join('')}</div>
+      <div class="total"><span>TOTAL</span><span>${r.score} / ${totalMax}</span></div>
+      ${r.pages ? `<div class="pages" style="margin-top:24px"><div class="eyebrow" style="border:0;padding-bottom:6px">Pages sampled</div>${r.pages.map(p => `<div><b class="${p.error ? 'no' : ''}">${p.error ? '!' : p.score}</b><span>${esc(p.name ? p.name + ' · ' : '')}${esc(p.url)}${p.error ? ' · ' + esc(p.error) : ''}</span></div>`).join('')}</div>` : ''}
+    </section>
+
+    ${o && o.email ? `<section>
+      <div class="sec-head"><h2><small>Exhibit D</small>The cold email, already written</h2><span class="eyebrow">review before sending</span></div>
+      <div class="letter">
+        <div class="hdr"><span class="k">To</span><span>${esc(name)}</span><span class="k">Subject</span><select id="subj" aria-label="Subject line">${o.email.subjects.map(s => `<option>${esc(s)}</option>`).join('')}</select></div>
+        <pre id="body">${esc(o.email.body)}</pre>
+        <div class="actions">
+          <button type="button" id="c-email">Copy email</button>
+          <button type="button" id="c-open">Copy opener only</button>
+          <button type="button" id="c-fu">Copy day-4 follow-up</button>
+        </div>
+      </div>
+    </section>` : ''}
+
+    <section>
+      <div class="sec-head"><h2><small>Exhibit E</small>Share this report</h2></div>
+      <div class="letter"><div class="actions">
+        <button type="button" id="c-link">Copy report link</button>
+        <button type="button" id="c-badge">Copy badge HTML</button>
+        <a href="${esc((isStore ? '/api/score?mode=store&n=' + $('#n').value + '&url=' : '/api/score?url=') + encodeURIComponent(isStore ? r.origin : (r.input || r.url)))}" target="_blank" rel="noopener">View raw JSON</a>
+      </div></div>
+      <div class="badge-row"><img src="${esc(badge)}" alt="AI-agent ready badge for ${esc(name)}" height="20"><span class="meta">Stores can embed this badge. It links back to this report.</span></div>
+    </section>
+  </div>`;
 }
 
-function compareCard(d) {
-  const a = d.a, b = d.b;
-  const rows = GROUP_ORDER.map(gid => {
-    const cs = d.diff.filter(x => x.group === gid);
-    return `<h3>${esc(a.groups.find(g => g.id === gid).label)}</h3><table>${cs.map(c => `
-      <tr><td>${esc(c.label)}</td><td class="vs" style="color:${color(c.a, c.max)}">${c.a}</td><td class="vs" style="color:${color(c.b, c.max)}">${c.b}</td></tr>`).join('')}</table>`;
+function wireReport(r) {
+  const o = r.outreach; const isStore = !!r.origin; const name = host(isStore ? r.origin : r.url);
+  const share = location.origin + '/?' + new URLSearchParams(isStore ? { store: name, n: $('#n').value } : { url: r.input || r.url });
+  const badge = `${location.origin}/api/badge?url=${encodeURIComponent(isStore ? r.origin : r.url)}`;
+  const on = (id, fn) => { const el = document.getElementById(id); if (el) el.onclick = () => fn(el); };
+  on('c-email', b => copy(b, `Subject: ${$('#subj').value}\n\n${o.email.body}`));
+  on('c-open', b => copy(b, o.opener));
+  on('c-fu', b => copy(b, o.followUp));
+  on('c-link', b => copy(b, share));
+  on('c-badge', b => copy(b, `<a href="${share}"><img src="${badge}" alt="AI-agent ready score"></a>`));
+}
+
+function duel(d) {
+  const [a, b] = [d.a, d.b];
+  const rows = GROUPS.map(gid => {
+    const g = a.groups.find(x => x.id === gid);
+    return `<tr class="g"><td>${esc(g.label)}</td><td class="n">${g.got}</td><td class="n">${b.groups.find(x => x.id === gid).got}</td></tr>` +
+      d.diff.filter(x => x.group === gid).map(c => `<tr><td>${esc(c.label)}</td><td class="n ${c.a > c.b ? 'win' : ''} ${mark(c.a, c.max)[1]}">${c.a}</td><td class="n ${c.b > c.a ? 'win' : ''} ${mark(c.b, c.max)[1]}">${c.b}</td></tr>`).join('');
   }).join('');
   const mail = d.outreach.toA || d.outreach.toB;
-  return `
-    <div class="card">
-      <div class="compare-grid">
-        ${[a, b].map((r, i) => `<div><div class="score" style="color:${scoreColor(r.score)}">${r.score}</div><div class="muted">${esc(r.store)}${d.winner === (i ? 'b' : 'a') ? ' · leads' : ''}</div></div>`).join('')}
-      </div>
-      <table style="margin-top:8px"><tr><td class="muted">Check</td><td class="vs muted">${esc(a.store)}</td><td class="vs muted">${esc(b.store)}</td></tr></table>
-      ${rows}
-      ${mail ? `<h2>Competitor-angle email (to the lower scorer)</h2><pre>${esc('Subject: ' + mail.subject + '\n\n' + mail.body)}</pre><div class="row">${copyBtn('Copy email', 'Subject: ' + mail.subject + '\n\n' + mail.body)}</div>` : ''}
-    </div>`;
+  const to = d.outreach.toA ? a.store : b.store;
+  return `<div class="reveal">
+    <div class="duel">
+      <div class="side"><div class="lead">${d.winner === 'a' ? 'Leads' : '&nbsp;'}</div><div class="big">${a.score}</div><div class="meta"><b>${esc(a.store)}</b></div></div>
+      <div class="vs">vs.</div>
+      <div class="side"><div class="lead">${d.winner === 'b' ? 'Leads' : '&nbsp;'}</div><div class="big">${b.score}</div><div class="meta"><b>${esc(b.store)}</b></div></div>
+    </div>
+    <section style="padding-top:8px"><table class="vstable"><tr><td class="eyebrow">Check</td><td class="n eyebrow">${esc(a.store.split('.')[0])}</td><td class="n eyebrow">${esc(b.store.split('.')[0])}</td></tr>${rows}</table></section>
+    ${mail ? `<section><div class="sec-head"><h2><small>The competitor angle</small>Email to ${esc(to)}</h2></div>
+      <div class="letter"><div class="hdr"><span class="k">Subject</span><span>${esc(mail.subject)}</span></div><pre>${esc(mail.body)}</pre>
+      <div class="actions"><button type="button" id="c-duel">Copy email</button></div></div></section>` : ''}
+  </div>`;
 }
 
-async function go(push = true) {
+const STEPS = { page: ['Fetching the page', 'Reading robots.txt for 9 AI agents', 'Looking for llms.txt', 'Parsing product JSON-LD', 'Checking price, stock, shipping, returns', 'Scoring 16 checks'],
+  store: ['Reading robots.txt and the sitemap index', 'Finding the product sitemap', 'Taking an evenly spaced sample', 'Inspecting each product page', 'Averaging 16 checks across pages'],
+  compare: ['Fetching both pages', 'Reading both robots.txt files', 'Parsing both stores\' product data', 'Comparing 16 checks side by side'] };
+
+async function run(push = true) {
   const u = $('#u').value.trim(), v = $('#v').value.trim();
-  if (!u || (mode === 'compare' && !v)) return;
-  const api = mode === 'compare' ? `/api/compare?a=${encodeURIComponent(u)}&b=${encodeURIComponent(v)}`
-    : `/api/score?url=${encodeURIComponent(u)}${mode === 'store' ? '&mode=store&n=' + $('#n').value : ''}`;
+  if (!u || (mode === 'compare' && !v)) { $('#u').focus(); return; }
+  const api = mode === 'compare' ? `/api/compare?a=${encodeURIComponent(u)}&b=${encodeURIComponent(v)}` : `/api/score?url=${encodeURIComponent(u)}${mode === 'store' ? '&mode=store&n=' + $('#n').value : ''}`;
   if (push) history.replaceState(null, '', '?' + new URLSearchParams(mode === 'compare' ? { a: u, b: v } : mode === 'store' ? { store: u, n: $('#n').value } : { url: u }));
-  $('#b').disabled = true; $('#b').innerHTML = '<span class="spinner"></span>Checking';
-  $('#out').innerHTML = `<div class="card muted"><span class="spinner"></span>${mode === 'store' ? 'Reading the sitemap and scoring sample products. This can take 20 seconds.' : 'Fetching the page, robots.txt and llms.txt…'}</div>`;
+  $('#landing').hidden = true;
+  $('#go').disabled = true; $('#go').textContent = 'Inspecting';
+  $('#out').innerHTML = `<div class="log">${STEPS[mode].map((s, i) => `<div style="animation-delay:${i * 0.45}s" class="${i === STEPS[mode].length - 1 ? 'cursor' : ''}">${esc(s)}</div>`).join('')}</div>`;
   try {
     const d = await fetch(api).then(r => r.json());
     if (d.error) throw new Error(d.error);
-    $('#out').innerHTML = mode === 'compare' ? compareCard(d) : resultCard(d);
+    if (mode === 'compare') {
+      $('#out').innerHTML = duel(d);
+      const m = d.outreach.toA || d.outreach.toB; const b = document.getElementById('c-duel');
+      if (b) b.onclick = () => copy(b, `Subject: ${m.subject}\n\n${m.body}`);
+    } else { $('#out').innerHTML = report(d); wireReport(d); }
+    $('#out').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   } catch (e) {
-    $('#out').innerHTML = `<div class="card err">Couldn't score that: ${esc(e.message)}</div>`;
-  } finally {
-    $('#b').disabled = false; $('#b').textContent = 'Score it';
-  }
+    $('#out').innerHTML = `<div class="error reveal"><p>We couldn't inspect that.</p><div class="meta">${esc(e.message)}. ${/product page/i.test(e.message) ? 'The homepage needs JavaScript and there\'s no product sitemap. Paste a product URL instead.' : /403/.test(e.message) ? 'The store blocks automated requests, which also means many AI agents are blocked.' : 'Check the address and try again.'}</div></div>`;
+  } finally { $('#go').disabled = false; $('#go').textContent = 'Inspect'; }
 }
-$('#f').addEventListener('submit', e => { e.preventDefault(); go(); });
+$('#f').addEventListener('submit', e => { e.preventDefault(); run(); });
 
-// Shareable links: ?url=  ?store=&n=  ?a=&b=
+// theme toggle (remembered per viewer)
+const root = document.documentElement;
+const saved = (() => { try { return localStorage.getItem('theme'); } catch { return null; } })();
+if (saved) root.dataset.theme = saved;
+const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+const syncThemeBtn = () => { $('#theme').textContent = isDark() ? 'Light' : 'Dark'; document.querySelector('meta[name=theme-color]').content = isDark() ? '#131210' : '#f3f0e8'; };
+$('#theme').onclick = () => { root.dataset.theme = isDark() ? 'light' : 'dark'; try { localStorage.setItem('theme', root.dataset.theme); } catch {} syncThemeBtn(); };
+syncThemeBtn();
+
+// shareable links: ?url=  ?store=&n=  ?a=&b=
 const p = new URLSearchParams(location.search);
-if (p.get('a') && p.get('b')) { setMode('compare', false); $('#u').value = p.get('a'); $('#v').value = p.get('b'); go(false); }
-else if (p.get('store')) { setMode('store', false); $('#u').value = p.get('store'); if (p.get('n')) $('#n').value = p.get('n'); go(false); }
-else { setMode('page', false); if (p.get('url')) { $('#u').value = p.get('url'); go(false); } }
+if (p.get('a') && p.get('b')) { setMode('compare'); $('#u').value = p.get('a'); $('#v').value = p.get('b'); run(false); }
+else if (p.get('store')) { setMode('store'); $('#u').value = p.get('store'); if (p.get('n')) $('#n').value = p.get('n'); run(false); }
+else { setMode('page'); if (p.get('url')) { $('#u').value = p.get('url'); run(false); } }
 </script>
 </body>
 </html>

@@ -22,7 +22,7 @@ function report(r) {
     process.exitCode = 1;
     return;
   }
-  console.log(`\n${r.url || r.origin}${r.method ? `  (${r.method})` : ''}`);
+  console.log(`\n${r.origin || r.url}${r.method ? `  (${r.method})` : ''}`);
   console.log(`Score ${r.score}/100  grade ${r.grade}${r.spread ? `  range ${r.spread.min}-${r.spread.max}` : ''}${r.via && r.via !== 'direct' ? `  [found product via ${r.via}]` : ''}`);
   if (r.productPage === false) console.log('  ! No product page reached: paste a product URL for a fair score.');
   for (const g of r.groups) {
