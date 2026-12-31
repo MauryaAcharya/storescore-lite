@@ -1,65 +1,118 @@
 # StoreScore Lite
 
-**What can an AI shopping agent read on your store, and can it finish a purchase?**
+**Can an AI shopping agent read your product page?** StoreScore runs 16 rule-based checks, gives the page a score out of 100, and lists the fixes that are worth the most points.
 
-Live: **https://storescore-lite.vercel.app**
+Use it as a command, as a GitHub Action that fails the build when a template change breaks your product data, as a Node library, or in the browser at **https://storescore-lite.vercel.app**.
 
-16 rule-based checks across 4 groups, 100 points, fixes ranked by what they're worth. You can score one product page, sample a **whole store** from its sitemap, or **compare** a store against a competitor. Every result comes with a ready **cold-email draft** that leads with the store's own number.
+It needs Node 18 or newer. It has no dependencies, needs no account or API key, and collects no usage data.
 
-Product spec: [docs/PRODUCT.md](docs/PRODUCT.md). Architecture and design decisions: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-
-## Features
-
-| | |
-|---|---|
-| **Scoring v2** | 16 checks in 4 groups: product data (50), purchase readiness (15), agent access (25), speed and hygiene (10) |
-| **Whole-store mode** | Reads `sitemap.xml` (and sitemap indexes), takes an evenly spaced product sample, and reports the average, range, worst page and pass rate per check |
-| **Compare mode** | Two stores side by side, check by check, plus a competitor-angle email to the lower scorer |
-| **Outreach engine** | Opener, 3 subject lines, full email with the top 3 fixes, a day-4 follow-up. It refuses to write when the score isn't verified |
-| **Agent-era checks** | 9 AI agents vs robots.txt (GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-User, PerplexityBot, Google-Extended, Applebot-Extended, CCBot), `llms.txt`, Shopify `.json` endpoint |
-| **Data-quality checks** | Price in the data vs price on the page, broken or repaired JSON-LD, shipping and return policy, GTIN/SKU/brand |
-| **Badge** | `/api/badge?url=` returns an SVG ("AI-agent ready · 92/100") that stores can embed, linking back to the report |
-| **Shareable reports** | `?url=`, `?store=&n=`, `?a=&b=` links rebuild any report |
-| **JSON API** | `/api/score`, `/api/compare`, `/api/badge`, with CORS and edge caching |
-| **Batch CLI** | CSV in, then scores plus a CSV with subjects and openers, a markdown report (distribution, most common gaps) and email drafts. Runs in parallel |
-| **Safety** | SSRF guard on every redirect hop, port allowlist, 3 MB cap, rate limit, timeouts |
-
-## Run it
-
-Requires Node 18+. There are no dependencies.
+## Quick start
 
 ```bash
-npm run dev                                    # web app on http://localhost:3005
-npm test                                       # 22 tests
-
-node cli.js mamaearth.in                       # one product page (follows a product link from the homepage)
-node cli.js thesouledstore.com --store --n 5   # sample 5 products from the sitemap
-node cli.js snitch.co.in/products/x --vs allbirds.com/products/y
-
-node cli.js --csv examples/stores.csv out.csv --store --n 3 --concurrency 4 \
-  --report report.md --emails emails.md --sender "Your Name"
+npx storescore-lite https://your-store.com/products/some-product
 ```
 
-`stores.csv` columns: `url` (required), `store` (display name) and `competitor` (URL, which adds the competitor angle to the email).
+```
+SCORE   29/100  F  examples/ci/broken-product.html
 
-## Real batch run: 10 Indian D2C stores, store mode, 3 products each, 8 seconds
+  Product data  22/50
+   █████·····  8/16 schema       schema.org Product in JSON-LD: found, but the JSON has syntax errors ...
+   ██████████ 12/12 price        Price and currency, machine-readable: INR 1299.00
+   ··········  0/8  availability Stock status: not found
+   ...
+
+  Fix first:
+   +8  schema: Fix the syntax errors in your product JSON-LD (trailing commas, raw line breaks). ...
+   +8  availability: Add offers.availability (InStock / OutOfStock). ...
+```
+
+Set a bar, and the exit code tells you if the page cleared it:
+
+```bash
+storescore dist/products --min 80                        # every .html file in a folder
+storescore page.html --require schema,price,availability # these must get full marks
+storescore http://localhost:3000/products/a --allow-local
+render-product | storescore - --json
+```
+
+| Exit code | Meaning |
+|---|---|
+| 0 | Every page passed |
+| 1 | A page was scored and is below the bar |
+| 2 | A page could not be scored (typo, network error, no product found) |
+
+`storescore --help` lists every option.
+
+## GitHub Action
+
+```yaml
+name: Product pages
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  storescore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: npm ci && npm run build
+      - uses: MauryaAcharya/storescore-lite@v1
+        with:
+          targets: dist/products
+          min-score: 80
+          require: schema,price,availability
+```
+
+It writes a table to the job summary, marks each failure, and sets the outputs `lowest-score` and `passed`. `targets` takes URLs, files and folders, one per line. All inputs are in [action.yml](action.yml).
+
+## Library
+
+```js
+const { scoreHtml, scoreUrl } = require('storescore-lite');
+
+const { score, fixes } = scoreHtml(html);            // no network
+const page = await scoreUrl('https://your-store.com/products/a');
+```
+
+Types are included. If you run `scoreUrl` on a server with URLs typed by visitors, leave `allowPrivate` off: that keeps private addresses blocked. See [SECURITY.md](SECURITY.md) for what that does and doesn't cover.
+
+## What it checks
+
+| Group | Checks (points) |
+|---|---|
+| Product data (50) | `schema` 16, `price` 12, `availability` 8, `basics` 5, `ids` 5, `consistency` 4 |
+| Purchase readiness (15) | `shipping` 5, `returns` 5, `reviews` 5 |
+| Agent access (25) | `robots` 12, `nojs` 8, `llms` 3, `endpoint` 2 |
+| Speed and hygiene (10) | `ttfb` 5, `meta` 3, `canonical` 2 |
+
+`robots` tests nine AI user agents against robots.txt with RFC 9309 matching. `consistency` checks that the price in the data is also on the page. `schema` gives half marks when the JSON only parses after a repair, because strict parsers drop it.
+
+For a local file, `robots`, `llms`, `endpoint` and `ttfb` can't be measured. They are left out and the score is scaled to the rest. Pass `--robots robots.txt --url <public URL>` to include `robots`.
+
+**Know the limits.** The points are a judgement about what matters, not a measurement of sales or of any one agent's behaviour. The tool reads raw HTML and doesn't run JavaScript, on purpose. Some stores block automated requests, and those can't be scored.
+
+## Web app and store surveys
+
+The same scorer runs the [web app](https://storescore-lite.vercel.app) and its API (`/api/score`, `/api/compare`, `/api/badge`). `node cli.js` in this repo scores many stores from a CSV file and writes a report. A run on 10 Indian online stores on 2 December 2026 (3 products each) gave:
 
 | Store | Score | Biggest gap |
 |---|---:|---|
-| Mamaearth | 100 | none: full markup, llms.txt, Shopify endpoint |
+| Mamaearth | 100 | none |
 | Bombay Shaving Company | 90 | shipping details |
 | Sugar Cosmetics | 88 | shipping details |
 | Allbirds | 81 | shipping details |
-| boAt | 81 | product JSON-LD has a trailing comma (strict parsers drop it) |
+| boAt | 81 | trailing comma in the product JSON-LD |
 | The Whole Truth | 79 | shipping details |
 | The Souled Store | 52 | no machine-readable price |
 | Bewakoof | 31 | no product structured data |
-| Snitch (snitch.com) | not scored | JavaScript-only homepage and no product sitemap |
-| Nykaa | not scored | blocks automated requests (HTTP 403) |
+| Snitch (snitch.com), Nykaa | not scored | no product page reachable / automated requests blocked |
 
-**The finding that matters for outreach:** 7 of 8 scored stores don't publish shipping details or a return policy in a form agents can read. That's the most common gap, so it's the strongest opener angle across the whole list. Full output: [`examples/report.md`](examples/report.md), [`examples/emails.md`](examples/emails.md).
+Seven of the eight scored stores didn't publish shipping details or a return policy in a form an agent can read. Pages change, so run it again before quoting a number. Full output: [examples/report.md](examples/report.md).
 
-## What I'd build next
-1. **Reply tracking:** a `replied` column in the batch CSV, then reply rate by score band and by gap. Which opener angle works?
-2. **Headless comparison mode:** score with and without JavaScript to show exactly what JavaScript hides.
-3. **Re-score scheduler:** weekly runs and a "your score went from 52 to 74" follow-up email.
+## Contributing
+
+Each check is one small file in [`lib/checks`](lib/checks), so adding or fixing one is a good first change. Real pages that get a wrong score are just as useful. Start with [CONTRIBUTING.md](CONTRIBUTING.md). Design notes are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Licence
+
+[MIT](LICENSE)

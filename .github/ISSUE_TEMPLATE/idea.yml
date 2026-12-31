@@ -1,0 +1,15 @@
+name: Idea
+description: A new check, option or integration.
+labels: [idea]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+      description: For a new check, say what an agent can do with the page once it passes.

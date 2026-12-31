@@ -1,0 +1,28 @@
+name: Wrong score
+description: A page got points it shouldn't have, or lost points it earned.
+labels: [wrong score]
+body:
+  - type: input
+    id: url
+    attributes:
+      label: Page URL
+      placeholder: https://store.example/products/a
+  - type: input
+    id: check
+    attributes:
+      label: Which check?
+      description: The short name from the report, for example price or robots.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did StoreScore say, and what is really on the page?
+      description: The smallest piece of HTML that shows it helps a lot. Remove anything private first.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of storescore --version, or "web app".
