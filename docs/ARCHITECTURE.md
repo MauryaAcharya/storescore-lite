@@ -1,6 +1,6 @@
 # Architecture
 
-About 1,100 lines of plain Node, with no dependencies and no build step. It deploys to Vercel as static files plus three functions.
+Plain Node, with no dependencies and no build step. The web app deploys to Vercel as static files plus three functions. The npm package and the GitHub Action use the same scorer.
 
 ```
                          ┌──────────────── public/index.html (UI: page / store / compare, share links, copy buttons)
@@ -20,25 +20,33 @@ About 1,100 lines of plain Node, with no dependencies and no build step. It depl
                ├─ lib/cache.js     TTL cache + in-flight de-dup (two clicks = one fetch)
                │
                ▼
-          lib/analyze.js   PURE: (html, robots, extras) → 16 checks, 4 groups, ranked fixes
+          lib/analyze.js   PURE: (html, robots, extras) → reads the page once, runs the checks, ranks the fixes
+               ├─ lib/checks/*.js  one file per check: id, points, run(page), fix
                ├─ lib/extract.js  JSON-LD (strict parse → lenient repair → flag), @graph / ProductGroup / AggregateOffer,
                │                  meta / og, canonical, visible text, price-in-text matcher
                └─ lib/robots.js   RFC 9309 matcher: grouped agents, * and $, longest match, Allow wins ties
 
           lib/outreach.js  score → opener, 3 subject lines, email, day-4 follow-up, competitor angle
-          cli.js           single / store / --vs / --csv batch with concurrency, CSV + markdown report + email drafts
+          bin/storescore.js ─┐
+          bin/action.js ─────┴─ lib/gate.js   targets → scores → pass or fail (exit 0 / 1 / 2)
+                                └─ lib/report.js  terminal, Markdown summary, annotations (escapes page content)
+          lib/index.js     public API of the npm package, types in lib/index.d.ts
+
+          cli.js           store surveys, not in the package: single / store / --vs / --csv batch with concurrency, CSV + markdown report + email drafts
 ```
 
 ## Why it's built this way
 
 | Decision | Reason |
 |---|---|
-| `analyze` is a pure function | All scoring logic is unit-tested without the network, with 22 tests run by `node --test` |
+| `analyze` is a pure function | All scoring logic is unit-tested without the network, and `node --test` runs the tests |
 | Rules, not an LLM | Deterministic, free, and every point is explainable to a store owner. A model would make scores drift between runs |
 | No headless browser | It measures what non-rendering agents see. Running JavaScript would hide the problem we're scoring |
 | Lenient JSON-LD repair + half credit | boAt's markup has a trailing comma: strict parsers drop it and Google reads it. 0 or 16 would both be wrong |
 | Sitemap sampling, evenly spaced | JavaScript-only homepages (Souled Store, Bewakoof) became scoreable; spacing avoids grading only the newest products |
 | "No product page → no score → no opener" | A wrong number in a cold email burns the lead. The CLI and API refuse instead of guessing |
+| Local files are scaled, not zeroed | robots.txt or response time can't be measured from a file. Counting them as zero would fail good pages, so they are listed as skipped |
+| A required check that can't be measured fails | A gate that passes because it didn't look is worse than no gate |
 | SSRF guard on every redirect hop | The API fetches arbitrary URLs. A public URL redirecting to `169.254.169.254` is the classic attack |
 | In-memory cache + edge `s-maxage` | Serverless instances are short-lived. The edge cache absorbs repeat traffic and the memory cache de-dupes bursts |
 | Zero dependencies | Nothing to audit or update, and it runs anywhere Node 18+ runs |

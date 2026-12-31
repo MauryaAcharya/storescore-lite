@@ -8,9 +8,9 @@ const { svg } = require('../api/badge');
 const { rateLimited } = require('../lib/http');
 
 test('SSRF guard refuses private, loopback, link-local and mapped addresses', () => {
-  for (const ip of ['127.0.0.1', '10.1.2.3', '192.168.0.5', '172.20.1.1', '169.254.169.254', '0.0.0.0', '100.64.0.1', '::1', 'fd00::1', 'fe80::1', '::ffff:127.0.0.1', '224.0.0.1'])
+  for (const ip of ['127.0.0.1', '10.1.2.3', '192.168.0.5', '172.20.1.1', '169.254.169.254', '0.0.0.0', '100.64.0.1', '::1', 'fd00::1', 'fe80::1', '::ffff:127.0.0.1', '::ffff:7f00:1', '::ffff:a9fe:a9fe', '224.0.0.1'])
     assert.ok(isPrivate(ip), ip);
-  for (const ip of ['8.8.8.8', '172.32.0.1', '2606:4700::1111']) assert.ok(!isPrivate(ip), ip);
+  for (const ip of ['8.8.8.8', '172.32.0.1', '2606:4700::1111', '::ffff:808:808']) assert.ok(!isPrivate(ip), ip);
 });
 
 test('sitemap parsing handles CDATA and evenly samples', () => {

@@ -1,0 +1,49 @@
+name: StoreScore product page check
+description: Fail the build when a product page stops being readable by AI shopping agents (JSON-LD, price, stock, robots.txt).
+author: Maurya Acharya
+branding:
+  icon: shopping-cart
+  color: blue
+inputs:
+  targets:
+    description: URLs, .html files or folders of .html files, one per line.
+    required: true
+  min-score:
+    description: Fail if any page scores below this (0 to 100).
+    default: ''
+  require:
+    description: Checks that must get full marks, separated by commas. For example schema,price,availability.
+    default: ''
+  follow:
+    description: Set to true to let a homepage URL lead to a product page. Off by default so CI always scores the same page.
+    default: 'false'
+  allow-local:
+    description: Set to true to score a server running on localhost in the same job.
+    default: 'false'
+  url:
+    description: Public URL of a local file, used for robots.txt rules.
+    default: ''
+  robots-file:
+    description: Path to a robots.txt to use with local files.
+    default: ''
+outputs:
+  lowest-score:
+    description: The lowest score among the pages.
+    value: ${{ steps.check.outputs.lowest-score }}
+  passed:
+    description: true if every page passed.
+    value: ${{ steps.check.outputs.passed }}
+runs:
+  using: composite
+  steps:
+    - id: check
+      shell: bash
+      run: node "$GITHUB_ACTION_PATH/bin/action.js"
+      env:
+        STORESCORE_TARGETS: ${{ inputs.targets }}
+        STORESCORE_MIN_SCORE: ${{ inputs.min-score }}
+        STORESCORE_REQUIRE: ${{ inputs.require }}
+        STORESCORE_FOLLOW: ${{ inputs.follow }}
+        STORESCORE_ALLOW_LOCAL: ${{ inputs.allow-local }}
+        STORESCORE_URL: ${{ inputs.url }}
+        STORESCORE_ROBOTS_FILE: ${{ inputs.robots-file }}
